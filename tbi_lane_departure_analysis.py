@@ -275,18 +275,24 @@ ax.set_title("CognitiveScore and Lane Departures Across Task Conditions", fontwe
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88), framealpha=1); ax.spines[["top", "right"]].set_visible(False)
 save(fig, "Figure2_CogScore_LaneDep")
 
-# Figure 3
-fig, ax = plt.subplots(figsize=(7, 5))
+# Figure 3: bar (mean ± SEM) with a dot strip beside it; dots with the same count
+# are stacked side by side so every observation is visible (no random jitter)
+fig, ax = plt.subplots(figsize=(7.5, 5))
 shades = ["#2F5F8A", "#4F7FAA", "#7FA3C8", "#B0C8E0"]
-jit = np.random.default_rng(SEED)
+BW, STEP = 0.34, 0.034
 for i, (q, row) in enumerate(quart.iterrows()):
-    ax.bar(i, row["mean"], 0.7, yerr=row["sem"], capsize=6, color=shades[i], zorder=2)
+    ax.bar(i - 0.2, row["mean"], BW, yerr=row["sem"], capsize=5, color=shades[i],
+           edgecolor="#1F3F5F", linewidth=0.6, zorder=2)
     pts = cog.loc[cog.Q == q, "latDepart"].values
-    ax.scatter(i + jit.uniform(-0.22, 0.22, len(pts)), pts, s=12, color="#555555", edgecolors="white", linewidths=0.4, zorder=3)
-    ax.text(i, -0.55, f"n = {int(row['count'])}", ha="center", fontsize=9, color="#444")
+    for v, k in zip(*np.unique(pts, return_counts=True)):
+        ax.scatter(i + 0.03 + STEP * np.arange(k), np.full(k, v), s=14, color="#333333",
+                   edgecolors="none", zorder=3)
+    ax.text(i, -0.6, f"n = {int(row['count'])}", ha="center", fontsize=9, color="#444")
 ax.set_xticks(range(4), ["Q1\n(Lowest)", "Q2", "Q3", "Q4\n(Highest)"])
-ax.set_ylim(-0.8, cog["latDepart"].max() + 0.5); ax.axhline(0, color="black", lw=0.8)
-ax.set_xlabel("CognitiveScore Quartile"); ax.set_ylabel("Lane Departures (bars: mean ± SEM)")
+ax.set_yticks(range(0, int(cog["latDepart"].max()) + 1))
+ax.set_ylim(-0.9, cog["latDepart"].max() + 0.5); ax.axhline(0, color="black", lw=0.8)
+ax.set_xlim(-0.55, 3.75)
+ax.set_xlabel("CognitiveScore Quartile"); ax.set_ylabel("Lane departures per task observation")
 ax.set_title("Lane Departure Frequency by Cognitive Quartile", fontweight="bold")
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "Figure3_Quartile")
