@@ -1,0 +1,81 @@
+The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.
+The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.
+The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.
+
+========================================================================
+0. SAMPLE AND PARTICIPANTS
+========================================================================
+  Excluded TBI005: segments=['CD', 'Cdbase', 'Coin', 'Coinbase', 'Radio', 'Radiobase'], latDepart non-missing=0, Taskcorrect=['Correct', 'Correct', 'Incorrectl']
+  Excluded TBI024: segments=['Radio', 'Radiobase'], latDepart non-missing=2, Taskcorrect=['Correct']
+  TBI: n=16, age M=36.8 SD=11.3, sex={'M': 12, 'F': 4}
+  HC: n=19, age M=38.7 SD=12.4, sex={'M': 11, 'F': 8}
+  Age t(33) = -0.48, p = 0.635
+  Task observations with latDepart: n=103; zeros=39.8%; M=1.05; Var=1.54
+  ...with CognitiveScore as well: n=100; zeros=40.0%; M=1.05; Var=1.56
+  Task observations with gaze data: 68 of 103
+
+========================================================================
+1. TABLE 1: lane departures by group and task (bootstrap B=10,000, seed=42)
+========================================================================
+  CD    TBI M=0.875 SD=0.806 n=16 any=62% | HC M=0.737 SD=0.933 n=19 any=47% | d=0.16 [-0.48, 0.92] | MWU U=171.0 p=0.510 r_rb=0.125
+  Radio TBI M=1.438 SD=1.365 n=16 any=69% | HC M=0.778 SD=0.878 n=18 any=56% | d=0.58 [-0.10, 1.33] | MWU U=183.5 p=0.157 r_rb=0.274
+  Coin  TBI M=1.688 SD=1.957 n=16 any=75% | HC M=0.889 SD=1.079 n=18 any=56% | d=0.51 [-0.14, 1.15] | MWU U=185.0 p=0.144 r_rb=0.285
+
+========================================================================
+2. TABLE 2: departures per minute, segment durations
+========================================================================
+  CD    rate TBI 2.08 (1.86) HC 2.01 (2.53) d=0.03 [-0.58, 0.79] | task dur TBI 23.8s HC 19.3s p=0.042 | base dur TBI 20.7s HC 18.9s
+  Radio rate TBI 2.29 (2.01) HC 1.52 (1.68) d=0.42 [-0.26, 1.17] | task dur TBI 34.7s HC 30.4s p=0.255 | base dur TBI 31.3s HC 28.2s
+  Coin  rate TBI 2.17 (1.87) HC 1.59 (1.85) d=0.31 [-0.35, 1.12] | task dur TBI 46.0s HC 34.0s p=0.062 | base dur TBI 38.6s HC 31.5s
+
+========================================================================
+3. TABLE 3: Wilcoxon signed-rank, task vs matched baseline (Holm across 6)
+========================================================================
+  TBI CD    MΔ=+0.562 W=4.0 p=0.021 Holm p=0.125 n=16 (non-zero differences=9)
+  TBI Radio MΔ=+0.500 W=16.5 p=0.253 Holm p=0.783 n=16 (non-zero differences=10)
+  TBI Coin  MΔ=+0.438 W=9.0 p=0.196 Holm p=0.783 n=16 (non-zero differences=8)
+  HC  CD    MΔ=+0.263 W=10.5 p=0.285 Holm p=0.783 n=19 (non-zero differences=8)
+  HC  Radio MΔ=-0.111 W=32.0 p=0.926 Holm p=0.926 n=18 (non-zero differences=11)
+  HC  Coin  MΔ=+0.389 W=21.0 p=0.138 Holm p=0.688 n=18 (non-zero differences=12)
+
+========================================================================
+4. COGNITIVESCORE × LANE DEPARTURES
+========================================================================
+  Pooled Spearman r=-0.204, p=0.042, n=100 obs, 34 participants
+    CD    r=-0.317, p=0.068, n=34
+    Radio r=-0.143, p=0.427, n=33
+    Coin  r=-0.151, p=0.400, n=33
+  Within TBI: r=-0.150, p=0.309, n=48 obs, 16 participants
+  Within HC: r=-0.192, p=0.172, n=52 obs, 18 participants
+  Partial Spearman | group: r=-0.199, p=0.049, n=100
+  NB dispersion alpha (ML, NB2 regression): 0.324
+  NB-GEE, estimated alpha (primary): β=-0.0173, IRR=0.983, 95% CI [-0.0361, 0.0016], p=0.072
+  NB-GEE, alpha fixed at 1.0 (sensitivity): β=-0.0175, IRR=0.983, 95% CI [-0.0374, 0.0024], p=0.084
+  Poisson GEE (sensitivity): β=-0.0170, IRR=0.983, 95% CI [-0.0349, 0.0009], p=0.062
+
+========================================================================
+5. TABLE 4: CognitiveScore quartiles
+========================================================================
+  Boundaries: Q1<= 43.9, Q2<= 48.0, Q3<= 51.9
+  Q1: M=1.333, SD=1.038, n=27
+  Q2: M=1.167, SD=1.736, n=24
+  Q3: M=0.875, SD=1.116, n=24
+  Q4: M=0.800, SD=1.000, n=25
+
+========================================================================
+6. GAZE AND SPEED × LANE DEPARTURES
+========================================================================
+  Complete cases on all Figure 4 variables: n=65 obs, 22 participants
+  latDepart × NumberofGlances: r=0.265, p=0.033
+  latDepart × PercentEyesonTask: r=0.028, p=0.824
+  latDepart × SDSpeed: r=0.366, p=0.003
+  latDepart × Meanspeed: r=-0.246, p=0.049
+  latDepart × CognitiveScore: r=-0.181, p=0.149
+  CognitiveScore × SDSpeed: r=-0.269, p=0.030
+  CognitiveScore × Meanspeed: r=0.380, p=0.002
+  Sensitivity, all observations with gaze data (n=68):
+    latDepart × NumberofGlances: r=0.254, p=0.036
+    latDepart × PercentEyesonTask: r=0.037, p=0.766
+
+Figures written to ./figures/
+Versions: numpy 2.5.5 | pandas 3.1.2 | scipy 1.18.1 | statsmodels 0.15.0 | matplotlib 3.11.2
