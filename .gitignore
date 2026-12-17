@@ -1,0 +1,6 @@
+# The dataset is shared under a data sharing agreement and must not be committed.
+*.csv
+*.sav
+*.dta
+__pycache__/
+.ipynb_checkpoints/
