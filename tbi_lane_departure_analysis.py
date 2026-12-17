@@ -243,7 +243,7 @@ x = np.arange(len(TASKS)); w = 0.32
 for off, g, col, hatch, idx in [(-w / 2, "TBI", C_TBI, "///", 0), (w / 2, "HC", C_HC, "...", 1)]:
     means = [desc[t][idx].mean() for t in TASKS]
     sems = [stats.sem(desc[t][idx]) for t in TASKS]
-    ax.bar(x + off, means, w, yerr=sems, capsize=5, color=col, alpha=0.85, hatch=hatch,
+    ax.bar(x + off, means, w, yerr=sems, capsize=5, color=col, hatch=hatch,
            edgecolor="white", label=g)
 for i, t in enumerate(TASKS):
     ax.text(i, 2.45, f"d = {desc[t][2]:.2f}", ha="center", fontsize=9, color="#555")
@@ -256,9 +256,12 @@ save(fig, "Figure1_LaneDepartures")
 
 # Figure 2
 fig, ax = plt.subplots(figsize=(8, 5.5))
+jit2 = np.random.default_rng(SEED)
 for g, col, mk in [("TBI", C_TBI, "o"), ("HC", C_HC, "s")]:
     s = cog[cog.Status == g]
-    ax.scatter(s["CognitiveScore"], s["latDepart"], c=col, marker=mk, s=40, alpha=0.85, label=g, zorder=3)
+    yj = s["latDepart"] + jit2.uniform(-0.15, 0.15, len(s))  # vertical jitter for overplotting only
+    ax.scatter(s["CognitiveScore"], yj, c=col, marker=mk, s=36, edgecolors="white", linewidths=0.6,
+               label=g, zorder=3)
 slope, icpt = np.polyfit(cog["CognitiveScore"], cog["latDepart"], 1)
 xs = np.linspace(cog["CognitiveScore"].min(), cog["CognitiveScore"].max(), 50)
 ax.plot(xs, icpt + slope * xs, "--", color="#555", lw=1.2, label="Linear trend\n(descriptive only)")
@@ -269,7 +272,7 @@ ax.text(0.98, 0.97, f"Spearman r = {rp.statistic:.3f}, p = {rp.pvalue:.3f}\nn = 
 ax.set_ylim(-0.4, cog["latDepart"].max() + 0.6)
 ax.set_xlabel("CognitiveScore (cognitive composite)"); ax.set_ylabel("Lane Departure Frequency")
 ax.set_title("CognitiveScore and Lane Departures Across Task Conditions", fontweight="bold")
-ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88)); ax.spines[["top", "right"]].set_visible(False)
+ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88), framealpha=1); ax.spines[["top", "right"]].set_visible(False)
 save(fig, "Figure2_CogScore_LaneDep")
 
 # Figure 3
@@ -277,9 +280,9 @@ fig, ax = plt.subplots(figsize=(7, 5))
 shades = ["#2F5F8A", "#4F7FAA", "#7FA3C8", "#B0C8E0"]
 jit = np.random.default_rng(SEED)
 for i, (q, row) in enumerate(quart.iterrows()):
-    ax.bar(i, row["mean"], 0.7, yerr=row["sem"], capsize=6, color=shades[i], alpha=0.9, zorder=2)
+    ax.bar(i, row["mean"], 0.7, yerr=row["sem"], capsize=6, color=shades[i], zorder=2)
     pts = cog.loc[cog.Q == q, "latDepart"].values
-    ax.scatter(i + jit.uniform(-0.22, 0.22, len(pts)), pts, s=12, color="#333", alpha=0.45, zorder=3)
+    ax.scatter(i + jit.uniform(-0.22, 0.22, len(pts)), pts, s=12, color="#555555", edgecolors="white", linewidths=0.4, zorder=3)
     ax.text(i, -0.55, f"n = {int(row['count'])}", ha="center", fontsize=9, color="#444")
 ax.set_xticks(range(4), ["Q1\n(Lowest)", "Q2", "Q3", "Q4\n(Highest)"])
 ax.set_ylim(-0.8, cog["latDepart"].max() + 0.5); ax.axhline(0, color="black", lw=0.8)
