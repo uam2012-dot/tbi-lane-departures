@@ -313,6 +313,70 @@ ax.set_title(f"Spearman Correlations Among Driving and Cognitive Variables\n"
              fontweight="bold", fontsize=10)
 save(fig, "Figure4_Heatmap")
 
+# Graphical abstract (Elsevier: >= 1328 x 531 px, w x h). All numbers come from the analyses above.
+def paired_cd(g):
+    tk = sel(g, "CD").set_index("Part")["latDepart"]
+    bs = sel(g, BASE["CD"], frame=base_df).set_index("Part")["latDepart"]
+    m = pd.concat([tk.rename("t"), bs.rename("b")], axis=1).dropna()
+    return m
+cd_p = {r[0]: (r[4], a) for r, a in zip(rows, adj) if r[1] == "CD"}
+rho = stats.spearmanr(cog["CognitiveScore"], cog["latDepart"])
+
+fig = plt.figure(figsize=(13, 5.6))
+gs = fig.add_gridspec(1, 2, wspace=0.28, left=0.06, right=0.97, top=0.80, bottom=0.21)
+axL, axR = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+
+xs, k = [0, 1, 2.4, 3.4], 0
+tops = {}
+for g, col in [("TBI", C_TBI), ("HC", C_HC)]:
+    m = paired_cd(g)
+    for cond, hatch in [("b", ""), ("t", "//")]:
+        v = m[cond]
+        axL.bar(xs[k], v.mean(), 0.75, yerr=v.sem(), capsize=4, color=col if cond == "t" else "white",
+                edgecolor=col, linewidth=1.6, hatch=hatch if cond == "t" else "", zorder=2)
+        k += 1
+    tops[g] = (m["t"].mean() + m["t"].sem(), m["b"].mean() + m["b"].sem(), len(m))
+def bracket(ax, x0, x1, y, text, col):
+    ax.plot([x0, x0, x1, x1], [y - 0.04, y, y, y - 0.04], color=col, lw=1.2)
+    ax.text((x0 + x1) / 2, y + 0.04, text, ha="center", va="bottom", fontsize=10, color=col)
+yT = max(tops["TBI"][:2]) + 0.12
+yH = max(tops["HC"][:2]) + 0.12
+bracket(axL, xs[0], xs[1], yT, f"p = {cd_p['TBI'][0]:.3f}".replace("0.", ".") +
+        f"\n(Holm-adjusted p = {cd_p['TBI'][1]:.3f})".replace("0.", "."), "#8A3B12")
+bracket(axL, xs[2], xs[3], yH, f"p = {cd_p['HC'][0]:.3f}, n.s.".replace("0.", "."), "#2A4F8F")
+axL.set_xticks(xs, ["Baseline", "CD task", "Baseline", "CD task"])
+axL.text(0.5, -0.15, f"TBI (n = {tops['TBI'][2]})", ha="center", transform=axL.get_xaxis_transform(), fontsize=10, color="#8A3B12", fontweight="bold")
+axL.text(2.9, -0.15, f"HC (n = {tops['HC'][2]})", ha="center", transform=axL.get_xaxis_transform(), fontsize=10, color="#2A4F8F", fontweight="bold")
+axL.set_ylim(0, max(yT, yH) + 0.45)
+axL.set_ylabel("Lane departures (mean ± SEM)")
+axL.set_title("TBI drivers: more lane departures during CD selection\n(within-driver, exploratory)", fontsize=11, fontweight="bold")
+
+shades = ["#2F5F8A", "#4F7FAA", "#7FA3C8", "#B0C8E0"]
+for i, (q, row) in enumerate(quart.iterrows()):
+    axR.bar(i, row["mean"], 0.7, yerr=row["sem"], capsize=4, color=shades[i], edgecolor="#1F3F5F", linewidth=0.6, zorder=2)
+    axR.text(i, row["mean"] + row["sem"] + 0.05, f"{row['mean']:.2f}", ha="center", fontsize=9.5)
+axR.set_xticks(range(4), ["Q1\n(lowest)", "Q2", "Q3", "Q4\n(highest)"])
+axR.set_xlabel("CognitiveScore quartile (driving-related cognitive screen)")
+axR.set_ylabel("Lane departures (mean ± SEM)")
+axR.set_ylim(0, 2.0)
+axR.text(0.97, 0.95, f"Spearman r = {rho.statistic:.3f}, p = {rho.pvalue:.3f}".replace("0.", ".").replace("-", "\u2212") +
+         f"\n{len(cog)} observations, {cog.Part.nunique()} drivers", transform=axR.transAxes,
+         ha="right", va="top", fontsize=10, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="#999999"))
+axR.set_title("Lower cognitive scores, more lane departures\n(all tasks combined)", fontsize=11, fontweight="bold")
+for ax in (axL, axR):
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.yaxis.grid(True, color="#DDDDDD", lw=0.8, zorder=0); ax.set_axisbelow(True)
+
+fig.suptitle("Distraction-Induced Lane Departures in Drivers with TBI: Cognitive Predictors and ADAS Implications",
+             fontsize=13, fontweight="bold", y=0.97)
+fig.text(0.5, 0.025, f"Secondary analysis of on-road instrumented vehicle data  ·  N = {task_df.Part.nunique()} "
+         f"(TBI = {task_df.loc[task_df.Status == 'TBI', 'Part'].nunique()}, HC = {task_df.loc[task_df.Status == 'HC', 'Part'].nunique()})"
+         "  ·  Implications for lane keeping assist and driver monitoring systems",
+         ha="center", fontsize=9.5, color="#444444")
+for ext in ("pdf", "png"):
+    fig.savefig(os.path.join(FIG_DIR, f"GraphicalAbstract.{ext}"), dpi=300)
+plt.close(fig)
+
 print(f"\nFigures written to ./{FIG_DIR}/")
 print("Versions: numpy", np.__version__, "| pandas", pd.__version__, "| scipy",
       __import__("scipy").__version__, "| statsmodels", sm.__version__, "| matplotlib", matplotlib.__version__)
