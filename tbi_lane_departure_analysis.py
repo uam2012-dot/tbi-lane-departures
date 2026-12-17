@@ -292,7 +292,7 @@ save(fig, "Figure3_Quartile")
 labels = ["Lane\nDepartures", "Cognitive\nScore", "Glance\nFrequency", "Speed\nVariability", "Mean\nSpeed"]
 corr = hm[hm_vars].corr(method="spearman").values
 fig, ax = plt.subplots(figsize=(7.5, 6))
-im = ax.imshow(corr, cmap="PuOr", vmin=-1, vmax=1)
+im = ax.imshow(corr, cmap="PuOr", vmin=-1, vmax=1, interpolation="none")
 for i in range(5):
     for j in range(5):
         ax.text(j, i, f"{corr[i, j]:.2f}", ha="center", va="center", fontsize=9,
