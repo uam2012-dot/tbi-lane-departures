@@ -275,26 +275,26 @@ ax.set_title("CognitiveScore and Lane Departures Across Task Conditions", fontwe
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88), framealpha=1); ax.spines[["top", "right"]].set_visible(False)
 save(fig, "Figure2_CogScore_LaneDep")
 
-# Figure 3: bar (mean ± SEM) with a dot strip beside it; dots with the same count
-# are stacked side by side so every observation is visible (no random jitter)
-fig, ax = plt.subplots(figsize=(7.5, 5))
+# Figure 3: mean ± SEM by CognitiveScore quartile (distribution summarised in Table 4)
+fig, ax = plt.subplots(figsize=(7, 5))
 shades = ["#2F5F8A", "#4F7FAA", "#7FA3C8", "#B0C8E0"]
-BW, STEP = 0.34, 0.034
 for i, (q, row) in enumerate(quart.iterrows()):
-    ax.bar(i - 0.2, row["mean"], BW, yerr=row["sem"], capsize=5, color=shades[i],
-           edgecolor="#1F3F5F", linewidth=0.6, zorder=2)
-    pts = cog.loc[cog.Q == q, "latDepart"].values
-    for v, k in zip(*np.unique(pts, return_counts=True)):
-        ax.scatter(i + 0.03 + STEP * np.arange(k), np.full(k, v), s=14, color="#333333",
-                   edgecolors="none", zorder=3)
-    ax.text(i, -0.6, f"n = {int(row['count'])}", ha="center", fontsize=9, color="#444")
-ax.set_xticks(range(4), ["Q1\n(Lowest)", "Q2", "Q3", "Q4\n(Highest)"])
-ax.set_yticks(range(0, int(cog["latDepart"].max()) + 1))
-ax.set_ylim(-0.9, cog["latDepart"].max() + 0.5); ax.axhline(0, color="black", lw=0.8)
-ax.set_xlim(-0.55, 3.75)
-ax.set_xlabel("CognitiveScore Quartile"); ax.set_ylabel("Lane departures per task observation")
+    ax.bar(i, row["mean"], 0.65, yerr=row["sem"], capsize=5, color=shades[i],
+           edgecolor="#1F3F5F", linewidth=0.6, error_kw=dict(lw=1.2), zorder=2)
+    ax.text(i, row["mean"] + row["sem"] + 0.04, f"{row['mean']:.2f}", ha="center", va="bottom", fontsize=10)
+    ax.text(i, 0.04, f"n = {int(row['count'])}", ha="center", va="bottom", fontsize=9,
+            color="white" if i < 2 else "#1F3F5F")
+ax.set_xticks(range(4), ["Q1\n(lowest)", "Q2", "Q3", "Q4\n(highest)"])
+ax.set_ylim(0, 1.8)
+ax.set_xlabel("CognitiveScore quartile")
+ax.set_ylabel("Lane departures per task (mean ± SEM)")
+rq = stats.spearmanr(cog["CognitiveScore"], cog["latDepart"])
+ax.text(0.98, 0.97, f"Spearman r = {rq.statistic:.3f}, p = {rq.pvalue:.3f}".replace("0.", ".").replace("-", "\u2212")
+        + f"\n{len(cog)} observations, {cog.Part.nunique()} participants", transform=ax.transAxes,
+        ha="right", va="top", fontsize=9.5, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="#999999"))
 ax.set_title("Lane Departure Frequency by Cognitive Quartile", fontweight="bold")
 ax.spines[["top", "right"]].set_visible(False)
+ax.yaxis.grid(True, color="#DDDDDD", lw=0.8); ax.set_axisbelow(True)
 save(fig, "Figure3_Quartile")
 
 # Figure 4
@@ -373,7 +373,7 @@ fig.text(0.5, 0.025, f"Secondary analysis of on-road instrumented vehicle data  
          f"(TBI = {task_df.loc[task_df.Status == 'TBI', 'Part'].nunique()}, HC = {task_df.loc[task_df.Status == 'HC', 'Part'].nunique()})"
          "  ·  Implications for lane keeping assist and driver monitoring systems",
          ha="center", fontsize=9.5, color="#444444")
-for ext in ("pdf", "png"):
+for ext in ("eps", "pdf", "png"):
     fig.savefig(os.path.join(FIG_DIR, f"GraphicalAbstract.{ext}"), dpi=300)
 plt.close(fig)
 
