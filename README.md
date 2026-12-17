@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-> Morkutė, U. A., Boyle, L. N., Neyens, D. M., et al. *Distraction-Induced Lane Departures in Drivers with Traumatic Brain Injury: Neuropsychological Predictors and Implications for Adaptive Driver Assistance Systems.*
+> Morkutė, U. A., Boyle, L. N., Neyens, D. M., & Schultheis, M. T. *Distraction-Induced Lane Departures in Drivers with Traumatic Brain Injury: Cognitive Predictors and Implications for Adaptive Driver Assistance Systems.*
 
 `tbi_lane_departure_analysis.py` reproduces every statistic, table (1–4) and figure (1–4) in the paper from the archived on-road dataset (`TBItasks6.csv`; Neyens, Boyle & Schultheis, 2015; NIH R01-HD050718).
 

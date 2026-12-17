@@ -267,7 +267,7 @@ ax.text(0.98, 0.97, f"Spearman r = {rp.statistic:.3f}, p = {rp.pvalue:.3f}\nn = 
         transform=ax.transAxes, ha="right", va="top", fontsize=9,
         bbox=dict(boxstyle="round", fc="white", ec="#ccc"))
 ax.set_ylim(-0.4, cog["latDepart"].max() + 0.6)
-ax.set_xlabel("CognitiveScore (neuropsychological composite)"); ax.set_ylabel("Lane Departure Frequency")
+ax.set_xlabel("CognitiveScore (cognitive composite)"); ax.set_ylabel("Lane Departure Frequency")
 ax.set_title("CognitiveScore and Lane Departures Across Task Conditions", fontweight="bold")
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88)); ax.spines[["top", "right"]].set_visible(False)
 save(fig, "Figure2_CogScore_LaneDep")
